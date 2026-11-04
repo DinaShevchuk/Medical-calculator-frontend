@@ -1,75 +1,42 @@
-# React + TypeScript + Vite
+# Dosage Drugs — фронтенд (ЛР5)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SPA на React + TypeScript + Vite + React-Bootstrap для гостя. Данные берутся только из mock-коллекции (`src/data/mock.ts`), бэкенд не используется. Redux и Context не применяются.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+## Запуск
+```bash
+npm install --legacy-peer-deps
+npm run dev        # http://localhost:3000
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Нижняя панель навигации
+| Пункт | Состояние | Переход |
+|---|---|---|
+| Лента (home) | доступен | `/feed` |
+| Добавление (+) | недоступен | — |
+| Плитка (сердце) | доступен | `/tiles` |
+| Вход | недоступен | — |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Страницы
+### Лента — `/feed/:id`
+Один препарат на весь экран.
+- Видео препарата (`video_key`), если пусто — видео по умолчанию `src/assets/video.mp4`.
+- Значок лайков с количеством, плашки «Доза: N мг/кг» и «Концентрация: N%».
+- Название и описание (2 строки). Кнопка **«..еще / свернуть»** раскрывает описание целиком.
+- Кнопка **«Следующий»** (стрелка) открывает следующий препарат по кругу.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Плитка — `/tiles`
+Карточки препаратов в два столбца.
+- Фильтр по дозе взрослого: два ползунка (**от** и **до**, 0–100 мг/кг) и кнопка **«Фильтр»** (иконка воронки). Фильтр применяется по нажатию кнопки.
+- Карточка: картинка (`image_key`, если пусто — `src/assets/image.png`), название, доза, концентрация, лайки. Клик по карточке открывает её в ленте.
+- Если препараты не найдены, показывается сообщение с выбранным диапазоном.
 
+## Структура
+```
+src/
+  components/  BottomNav.tsx, DrugCard.tsx
+  data/        mock.ts
+  pages/       FeedPage.tsx, TilesPage.tsx
+  utils/       media.ts   (getImage / getVideo — значения по умолчанию)
+  assets/      image.png, video.mp4
+  styles/      style.css, component.css, drug_info.css, likes_drug.css, add_drug.css
 ```
