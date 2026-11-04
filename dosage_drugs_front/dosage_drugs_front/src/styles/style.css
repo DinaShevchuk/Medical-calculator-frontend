@@ -1,0 +1,114 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+@import url('component.css');
+@import url('likes_drug.css');
+@import url('add_drug.css');
+@import url('drug_info.css');
+
+:root {
+    --color-back-phone: #abc5d3;
+    --color-back: #FBFCFD;
+    --color-border: #4878cf;
+    --color-back-active: #ecf3f9;
+    --color-head-text: #00266D;
+    --color-card-text: #FBFCFD;
+    --color-bottom:  #bcceed;
+
+    --color-error1: #af0541;
+    --color-error2: #d6c138;
+    --color-error3: #54ea0a;
+
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+body {
+    background-color: var(--color-back-phone);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.phone{
+    max-width: 363px;
+    width: 100%;
+    height: 800px;
+    border-radius: 20px;
+    border: 2px solid var(--color-border);
+    background: var(--color-back);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-container {
+    flex: 1;
+    height: 709px;
+    margin: 6px 6px 0 6px;
+    border-radius: 20px;
+    border: 2px solid var(--color-border);
+    box-sizing: border-box ;
+    overflow-y: hidden;
+    position: relative;
+}
+
+.app-container:has(.feed-page) {
+    overflow-y: hidden;
+}
+
+
+.bottom-nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    height: 74px;
+    margin: 6px;
+    border-radius: 20px;
+    box-sizing: border-box;
+    gap: 0;
+}
+
+.bottom-nav::after {
+    position: absolute;
+    border-radius: 20px;
+    border: 2px solid var(--color-border);
+    pointer-events: none;
+    z-index: 2;
+    inset: 0;
+    content: "";
+}
+
+.bottom-nav a {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 74px;
+    margin: 0;
+    box-sizing: border-box;
+
+    border-radius: 20px;
+    border: 3px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.bottom-nav a.active {
+    background: var(--color-back-active);
+    border: 3px solid var(--color-border);
+}
+
+.bottom-nav a { padding: 0; }
+.bottom-nav a.disabled { opacity: 0.35; }
+.nav-login { font-size: 18px; font-weight: bold; color: var(--color-head-text); }
+.next-btn { background: none; border: none; padding: 0; }

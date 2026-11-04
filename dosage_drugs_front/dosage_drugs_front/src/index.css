@@ -1,0 +1,28 @@
+body { margin: 0; background: #abc5d3; }
+
+.app-shell {
+  max-width: 390px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #fbfcfd;
+  padding-bottom: 64px;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.15);
+}
+
+.bottom-nav {
+  max-width: 390px;
+  width: 100%;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  height: 64px;
+}
+
+.drug-card-img { height: 140px; object-fit: cover; }
+
+.feed-page { position: relative; height: calc(100vh - 64px); overflow: hidden; background: #000; }
+.feed-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.feed-pills { position: absolute; right: 8px; top: 55%; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.feed-pill { background: #4878cf; color: #fbfcfd; border-radius: 20px; padding: 4px 12px; font-size: 14px; }
+.feed-info { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; padding: 24px 12px 12px; color: #fbfcfd; background: linear-gradient(to top, #00266d, transparent); }
+.feed-desc-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
