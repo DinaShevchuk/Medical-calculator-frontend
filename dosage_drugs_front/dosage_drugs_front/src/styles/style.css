@@ -11,12 +11,10 @@
     --color-back-active: #ecf3f9;
     --color-head-text: #00266D;
     --color-card-text: #FBFCFD;
-    --color-bottom:  #bcceed;
-
+    --color-bottom: #bcceed;
     --color-error1: #af0541;
     --color-error2: #d6c138;
     --color-error3: #54ea0a;
-
 }
 
 * {
@@ -26,19 +24,27 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
 }
 
+html, body, #root {
+    width: 100%;
+    min-height: 100%;
+}
+
 body {
     background-color: var(--color-back-phone);
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    padding: 20px;
+    padding: 12px;
 }
 
-.phone{
-    max-width: 363px;
-    width: 100%;
-    height: 800px;
+/* Единая ширина внешнего экрана на всех страницах приложения. */
+.phone {
+    width: min(460px, calc(100vw - 24px));
+    max-width: 460px;
+    height: min(932px, calc(100dvh - 24px));
+    min-height: 0;
+    flex: 0 0 auto;
     border-radius: 20px;
     border: 2px solid var(--color-border);
     background: var(--color-back);
@@ -49,27 +55,29 @@ body {
 }
 
 .app-container {
-    flex: 1;
-    height: 709px;
-    margin: 6px 6px 0 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    height: auto;
+    margin: 6px 6px 0;
     border-radius: 20px;
     border: 2px solid var(--color-border);
-    box-sizing: border-box ;
+    box-sizing: border-box;
     overflow-y: hidden;
     position: relative;
 }
 
-.app-container:has(.feed-page) {
-    overflow-y: hidden;
-}
-
+.app-container:has(.feed-page) { overflow-y: hidden; }
 
 .bottom-nav {
     position: relative;
     z-index: 10;
     display: flex;
     align-items: center;
+    width: auto;
     height: 74px;
+    flex: 0 0 74px;
     margin: 6px;
     border-radius: 20px;
     box-sizing: border-box;
@@ -97,9 +105,9 @@ body {
     height: 74px;
     margin: 0;
     box-sizing: border-box;
-
     border-radius: 20px;
     border: 3px solid transparent;
+    padding: 0;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -108,7 +116,37 @@ body {
     border: 3px solid var(--color-border);
 }
 
-.bottom-nav a { padding: 0; }
 .bottom-nav a.disabled { opacity: 0.35; }
 .nav-login { font-size: 18px; font-weight: bold; color: var(--color-head-text); }
+.nav-auth-icon {
+    width: 56px;
+    height: 56px;
+    fill: var(--color-head-text);
+    stroke: none;
+    display: block;
+}
 .next-btn { background: none; border: none; padding: 0; }
+.loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(251, 252, 253, 0.65);
+}
+
+.form-group input[type="password"] {
+    width: 230px;
+    margin-left: auto;
+}
+
+@media (max-width: 480px) {
+    body { padding: 0; }
+    .phone {
+        width: 100vw;
+        max-width: none;
+        height: 100dvh;
+        border-radius: 0;
+    }
+}

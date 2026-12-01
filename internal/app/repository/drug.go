@@ -132,11 +132,17 @@ func (r *Repository) DeleteDrug(id int) error {
 }
 
 // Список опубликованных + фильтр + флаг «моё»
-func (r *Repository) ListPublishedWithFilter(search string, currentUserID int) ([]ds.Dosage_drugs, error) {
+func (r *Repository) ListPublishedWithFilter(search string, doseMin, doseMax int) ([]ds.Dosage_drugs, error) {
     var dosage_drugs []ds.Dosage_drugs
     q := r.db.Where("status = ?", "опубликован")
     if search != "" {
         q = q.Where("title ILIKE ?", "%"+search+"%")
+    }
+    if doseMin > 0 {
+        q = q.Where("adult_dose >= ?", doseMin)
+    }
+    if doseMax >= 0 {
+        q = q.Where("adult_dose <= ?", doseMax)
     }
     err := q.Order("id").Find(&dosage_drugs).Error
     return dosage_drugs, err

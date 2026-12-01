@@ -7,6 +7,8 @@ export interface Drug {
   adult_dose: number
   concentration: number
   like_count: number
+  is_mine?: boolean
+  is_liked?: boolean
 }
 
 export const DRUGS_MOCK: Drug[] = [

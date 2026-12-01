@@ -1,71 +1,90 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Form } from 'react-bootstrap'
-import { DRUGS_MOCK } from '../data/mock'
 import DrugCard from '../components/DrugCard'
+import { useAppDispatch, useAppSelector } from '../store/hooks'
+import { deleteDrug, fetchDrugs } from '../store/slices/drugsSlice'
+import { setFilter } from '../store/slices/filterSlice'
+import type { FilterState } from '../store/slices/filterSlice'
 
-interface Filters {
-  doseMin: number
-  doseMax: number
+interface FilterFormProps {
+  initial: FilterState
+  onApply: (f: FilterState) => void
 }
 
-const DEFAULT_FILTERS: Filters = { doseMin: 0, doseMax: 100 }
-
-export default function TilesPage() {
-  const [form, setForm] = useState<Filters>(DEFAULT_FILTERS)
-  const [applied, setApplied] = useState<Filters>(DEFAULT_FILTERS)
-
-  const drugs = DRUGS_MOCK.filter(
-    (d) => d.adult_dose >= applied.doseMin && d.adult_dose <= applied.doseMax,
-  )
+function FilterForm({ initial, onApply }: FilterFormProps) {
+  const [form, setForm] = useState<FilterState>(initial)
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
-    setApplied(form)
+    onApply(form)
   }
 
   return (
-    <div className="grid-page">
-      <div className="card-head">
-        <button type="submit" className="filter-btn" form="filterForm">
-          <img src="/icons/filter.png" alt="Фильтр" className="icon" />
-        </button>
+    <div className="card-head">
+      <button type="submit" className="filter-btn" form="filterForm">
+        <img src="/icons/filter.png" alt="Фильтр" className="icon" />
+      </button>
 
-        <Form className="dose-filter" id="filterForm" onSubmit={handleSubmit}>
-          <div className="range-values">
-            <span>{form.doseMin}</span>
-            <span>{form.doseMax}</span>
-          </div>
-          <div className="range-slider">
-            <div className="slider-track" />
-            <div
-              className="slider-range"
-              style={{ left: `${form.doseMin}%`, width: `${form.doseMax - form.doseMin}%` }}
-            />
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={form.doseMin}
-              onChange={(e) => setForm({ ...form, doseMin: Math.min(Number(e.target.value), form.doseMax) })}
-            />
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={form.doseMax}
-              onChange={(e) => setForm({ ...form, doseMax: Math.max(Number(e.target.value), form.doseMin) })}
-            />
-          </div>
-        </Form>
-      </div>
+      <Form className="dose-filter" id="filterForm" onSubmit={handleSubmit}>
+        <div className="range-values">
+          <span>{form.doseMin}</span>
+          <span>{form.doseMax}</span>
+        </div>
+        <div className="range-slider">
+          <div className="slider-track" />
+          <div
+            className="slider-range"
+            style={{ left: `${form.doseMin}%`, width: `${form.doseMax - form.doseMin}%` }}
+          />
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={form.doseMin}
+            onChange={(e) => setForm({ ...form, doseMin: Math.min(Number(e.target.value), form.doseMax) })}
+          />
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={form.doseMax}
+            onChange={(e) => setForm({ ...form, doseMax: Math.max(Number(e.target.value), form.doseMin) })}
+          />
+        </div>
+      </Form>
+    </div>
+  )
+}
+
+export default function TilesPage() {
+  const dispatch = useAppDispatch()
+  const filter = useAppSelector((s) => s.filter)
+  const list = useAppSelector((s) => s.drugs.list)
+  const isAuth = useAppSelector((s) => s.auth.isAuth)
+  const error = useAppSelector((s) => s.drugs.error)
+
+  useEffect(() => {
+    dispatch(fetchDrugs())
+  }, [dispatch, filter, isAuth])
+
+  return (
+    <div className="grid-page">
+      <FilterForm
+        key={`${filter.doseMin}-${filter.doseMax}`}
+        initial={filter}
+        onApply={(f) => dispatch(setFilter(f))}
+      />
 
       <div className="grid-container">
-        {drugs.length > 0 ? (
-          drugs.map((d) => <DrugCard key={d.id} drug={d} />)
+        {error && <div className="error-message" style={{ gridColumn: '1 / -1' }}>{error}</div>}
+        {list.length > 0 ? (
+          list.map((d) => (
+            <DrugCard key={d.id} drug={d} canDelete={isAuth} onDelete={(id) => dispatch(deleteDrug(id))} />
+          ))
         ) : (
           <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px 0', color: '#00266c', fontSize: 18 }}>
-            Препараты с дозой в диапазоне {applied.doseMin}–{applied.doseMax} мг/кг не найдены
+            Препараты с дозой в диапазоне {filter.doseMin}–{filter.doseMax} мг/кг не найдены
           </div>
         )}
       </div>

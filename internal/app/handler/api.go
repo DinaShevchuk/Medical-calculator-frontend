@@ -15,6 +15,18 @@ import (
 	"dosage_drugs/internal/app/minio"
 )
 
+type DrugListItem struct {
+    ID            int     `json:"id"`
+    Title         string  `json:"title"`
+    Description   string  `json:"description"`
+    ImageKey      string  `json:"image_key"`
+    VideoKey      string  `json:"video_key"`
+    AdultDose     int     `json:"adult_dose"`
+    Concentration float64 `json:"concentration"`
+    IsMine        bool    `json:"is_mine"`
+    LikeCount     int64   `json:"like_count"`
+}
+
 // ---------- DTO (используются и в swagger) ----------
 
 type DrugListResponse struct {
@@ -77,34 +89,66 @@ func uploadMedia(c *gin.Context, field string) string {
 // ---------- Список с фильтром ----------
 
 // APIListDrugs godoc
+// @ID           listDrugs
 // @Summary      Список опубликованных препаратов
-// @Description  Доступно гостю. Поиск по названию. Для авторизованного пользователя у его препаратов is_mine=true.
+// @Description  Доступно гостю. Поиск по названию и фильтр по дозе. Для авторизованного пользователя заполняются is_mine и is_liked.
 // @Tags         dosage_drugs
 // @Produce      json
-// @Param        search  query     string  false  "Поиск по названию"
-// @Success      200     {object}  DrugListResponse
-// @Failure      500     {object}  ErrorResponse
+// @Param        search    query     string  false  "Поиск по названию"
+// @Param        dose_min  query     int     false  "Доза от, мг/кг"
+// @Param        dose_max  query     int     false  "Доза до, мг/кг"
+// @Success      200       {object}  DrugListResponse
+// @Failure      500       {object}  ErrorResponse
 // @Router       /dosage_drugs [get]
 func (h *Handler) APIListDrugs(c *gin.Context) {
-	search := c.Query("search")
-	uid := currentUserID(c)
+    search := c.Query("search")
+    uid := currentUserID(c)
 
-	drugs, err := h.Repository.ListPublishedWithFilter(search, uid)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, ErrorResponse{"error", err.Error()})
-		return
-	}
+    doseMin, doseMax := 0, -1
+    if v, err := strconv.Atoi(c.Query("dose_min")); err == nil {
+        doseMin = v
+    }
+    if v, err := strconv.Atoi(c.Query("dose_max")); err == nil {
+        doseMax = v
+    }
 
-	out := make([]ds.DrugListSerializer, 0, len(drugs))
+    drugs, err := h.Repository.ListPublishedWithFilter(search, doseMin, doseMax)
+    if err != nil {
+        c.JSON(http.StatusInternalServerError, ErrorResponse{"error", err.Error()})
+        return
+    }
+
+    liked := map[int]bool{}
+    if uid != 0 {
+        ids, _ := h.Repository.LikedDrugIDs(uid)
+        for _, id := range ids {
+            liked[id] = true
+        }
+    }
+
+	out := make([]DrugListItem, 0, len(drugs))
+
 	for _, d := range drugs {
-		out = append(out, ds.DrugListSerializer{Dosage_drugs: d, IsMine: uid != 0 && d.CreatorID == uid})
+		out = append(out, DrugListItem{
+			ID:            d.ID,
+			Title:         d.Title,
+			Description:   d.Description,
+			ImageKey:      d.ImageKey,
+			VideoKey:      d.VideoKey,
+			AdultDose:     d.AdultDose,
+			Concentration: d.Concentration,
+			IsMine:        uid != 0 && d.CreatorID == uid,
+			LikeCount:     h.Repository.GetLikesCount(d.ID),
+		})
 	}
-	c.JSON(http.StatusOK, DrugListResponse{Status: "success", Data: out})
+
+	c.JSON(http.StatusOK, out)
 }
 
 // ---------- Лента ----------
 
 // APIFeed godoc
+// @ID getFeedDrug
 // @Summary      Лента препаратов
 // @Description  Без id — первый опубликованный препарат; с id — выбранный; с id и next=true — следующий после указанного (по кругу). Доступно гостю; is_liked заполняется только для авторизованного.
 // @Tags         dosage_drugs
@@ -159,6 +203,7 @@ func (h *Handler) APIFeed(c *gin.Context) {
 // ---------- Черновик ----------
 
 // APIGetDraft godoc
+// @ID getDraft
 // @Summary      Черновик текущего пользователя
 // @Description  Возвращает незавершённый черновик препарата авторизованного создателя.
 // @Tags         dosage_drugs
@@ -180,6 +225,7 @@ func (h *Handler) APIGetDraft(c *gin.Context) {
 // ---------- Создание ----------
 
 // APICreateDrug godoc
+// @ID createDrug
 // @Summary      Создание черновика препарата
 // @Description  Создатель загружает название, фото и видео (файлы уходят в MinIO). Поле creator_id заполняется автоматически из JWT.
 // @Tags         dosage_drugs
@@ -246,6 +292,7 @@ func (h *Handler) ownedDrug(c *gin.Context, id int) (ds.Dosage_drugs, bool) {
 // ---------- Публикация ----------
 
 // APIPublishDrug godoc
+// @ID publishDrug
 // @Summary      Публикация препарата
 // @Description  Заполняет дозу, концентрацию и описание и переводит препарат в статус «опубликован». Только владелец.
 // @Tags         dosage_drugs
@@ -306,6 +353,7 @@ func (h *Handler) APIPublishDrug(c *gin.Context) {
 // ---------- Soft delete ----------
 
 // APIDeleteDrug godoc
+// @ID deleteDrug
 // @Summary      Логическое удаление препарата
 // @Description  Меняет статус на «Удален». Только владелец.
 // @Tags         dosage_drugs
@@ -338,6 +386,7 @@ func (h *Handler) APIDeleteDrug(c *gin.Context) {
 // ---------- Лайк ----------
 
 // APILike godoc
+// @ID likeDrug
 // @Summary      Поставить или снять лайк
 // @Description  value=1 ставит лайк, value=0 снимает. Доступно авторизованному пользователю.
 // @Tags         dosage_drugs
@@ -382,3 +431,15 @@ func (h *Handler) APILike(c *gin.Context) {
 		IsLiked:   req.Value == 1,
 	})
 }
+
+// APIRegister godoc
+// @ID           registerUser
+// @Summary      Регистрация пользователя
+
+// APILogin godoc
+// @ID           loginUser
+// @Summary      Аутентификация
+
+// APILogout godoc
+// @ID           logoutUser
+// @Summary      Деавторизация

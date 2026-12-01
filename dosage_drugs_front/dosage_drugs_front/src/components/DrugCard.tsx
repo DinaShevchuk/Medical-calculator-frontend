@@ -4,9 +4,11 @@ import { defaultImage, getImage } from '../utils/media'
 
 interface Props {
   drug: Drug
+  canDelete: boolean
+  onDelete: (id: number) => void
 }
 
-export default function DrugCard({ drug }: Props) {
+export default function DrugCard({ drug, canDelete, onDelete }: Props) {
   return (
     <div className="grid-item">
       <div
@@ -20,7 +22,11 @@ export default function DrugCard({ drug }: Props) {
             onError={(e) => { e.currentTarget.src = defaultImage }}
           />
           <div className="likes-badge">
-            <img src="/icons/like-activate.png" alt="Лайки" className="heart-icon" />
+            <img
+              src={drug.is_liked ? '/icons/like-activate.png' : '/icons/like-not-activate.png'}
+              alt="Лайки"
+              className="heart-icon"
+            />
             <span className="likes-count">{drug.like_count}</span>
           </div>
           <div className="card-info">
@@ -29,6 +35,17 @@ export default function DrugCard({ drug }: Props) {
             <span> Концентрация: {drug.concentration} % </span>
           </div>
         </Link>
+
+        {canDelete && drug.is_mine && (
+          <form
+            className="delete-form"
+            onSubmit={(e) => { e.preventDefault(); onDelete(drug.id) }}
+          >
+            <button type="submit" className="delete-btn" title="Удалить">
+              <img src="/icons/delete.png" alt="Удалить" className="delete-icon" />
+            </button>
+          </form>
+        )}
       </div>
     </div>
   )

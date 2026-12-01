@@ -2,7 +2,9 @@ package ds
 
 type DrugListSerializer struct {
     Dosage_drugs
-    IsMine bool `json:"is_mine"`
+    IsMine    bool  `json:"is_mine"`
+    IsLiked   bool  `json:"is_liked"`
+    LikeCount int64 `json:"like_count"`
 }
 
 type DrugFeedSerializer struct {

@@ -1,15 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { DRUGS_MOCK } from '../data/mock'
 import type { Drug } from '../data/mock'
+import { useAppDispatch, useAppSelector } from '../store/hooks'
+import { fetchFeedDrug, likeDrug } from '../store/slices/drugsSlice'
 import { defaultImage, defaultVideo, getVideo } from '../utils/media'
 
 interface SlideProps {
   drug: Drug
+  isAuth: boolean
   onNext: () => void
+  onLike: () => void
 }
 
-function FeedSlide({ drug, onNext }: SlideProps) {
+function FeedSlide({ drug, isAuth, onNext, onLike }: SlideProps) {
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -28,8 +31,16 @@ function FeedSlide({ drug, onNext }: SlideProps) {
         />
 
         <div className="top-right-info">
-          <div className="likes-badge">
-            <img src="/icons/like-not-activate.png" alt="Лайки" className="heart-icon-big" />
+          <div
+            className="likes-badge"
+            style={{ cursor: isAuth ? 'pointer' : 'default' }}
+            onClick={isAuth ? onLike : undefined}
+          >
+            <img
+              src={drug.is_liked ? '/icons/like-activate.png' : '/icons/like-not-activate.png'}
+              alt="Лайки"
+              className="heart-icon-big"
+            />
             <span className="likes-count-big">{drug.like_count}</span>
           </div>
           <div className="info-pill">Доза: {drug.adult_dose} мг/кг</div>
@@ -63,16 +74,31 @@ function FeedSlide({ drug, onNext }: SlideProps) {
 
 export default function FeedPage() {
   const { id } = useParams()
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const drug = useAppSelector((s) => s.drugs.feed)
+  const isAuth = useAppSelector((s) => s.auth.isAuth)
+  const error = useAppSelector((s) => s.drugs.error)
 
-  const index = Math.max(0, DRUGS_MOCK.findIndex((d) =>
-    String(d.id) === id))
-  const drug = DRUGS_MOCK[index]
+  useEffect(() => {
+    dispatch(fetchFeedDrug({ id: id ? Number(id) : undefined }))
+  }, [dispatch, id, isAuth])
 
-  const handleNext = () => {
-    const next = DRUGS_MOCK[(index + 1) % DRUGS_MOCK.length]
-    navigate(`/feed/${next.id}`)
+  const handleNext = async () => {
+    if (!drug) return
+    try {
+      const next = await dispatch(fetchFeedDrug({ id: drug.id, next: true })).unwrap()
+      navigate(`/feed/${next.id}`)
+    } catch {
+      // текст ошибки уже в Redux (drugs.error)
+    }
   }
 
-  return <FeedSlide key={drug.id} drug={drug} onNext={handleNext} />
+  const handleLike = () => {
+    if (drug) dispatch(likeDrug({ id: drug.id, value: drug.is_liked ? 0 : 1 }))
+  }
+
+  if (!drug) return <div className="error-message">{error ?? ''}</div>
+
+  return <FeedSlide key={drug.id} drug={drug} isAuth={isAuth} onNext={handleNext} onLike={handleLike} />
 }
