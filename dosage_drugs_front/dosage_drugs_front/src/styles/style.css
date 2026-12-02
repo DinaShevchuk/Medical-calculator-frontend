@@ -1,0 +1,434 @@
+@import url('component.css');
+@import url('likes_drug.css');
+@import url('add_drug.css');
+@import url('drug_info.css');
+
+:root {
+    --color-back-phone: #abc5d3;
+    --color-back: #FBFCFD;
+    --color-border: #4878cf;
+    --color-back-active: #ecf3f9;
+    --color-head-text: #00266D;
+    --color-card-text: #FBFCFD;
+    --color-bottom: #bcceed;
+    --color-error1: #af0541;
+    --color-error2: #d6c138;
+    --color-error3: #54ea0a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+html, body, #root {
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    background-color: var(--color-back-phone);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 12px;
+}
+
+/* Единая ширина внешнего экрана на всех страницах приложения. */
+.phone {
+    width: min(460px, calc(100vw - 24px));
+    max-width: 460px;
+    height: min(932px, calc(100dvh - 24px));
+    min-height: 0;
+    flex: 0 0 auto;
+    border-radius: 20px;
+    border: 2px solid var(--color-border);
+    background: var(--color-back);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-container {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    height: auto;
+    margin: 6px 6px 0;
+    border-radius: 20px;
+    border: 2px solid var(--color-border);
+    box-sizing: border-box;
+    overflow-y: hidden;
+    position: relative;
+}
+
+.app-container:has(.feed-page) { overflow-y: hidden; }
+
+.bottom-nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: 74px;
+    flex: 0 0 74px;
+    margin: 6px;
+    border-radius: 20px;
+    box-sizing: border-box;
+    gap: 0;
+}
+
+.bottom-nav::after {
+    position: absolute;
+    border-radius: 20px;
+    border: 2px solid var(--color-border);
+    pointer-events: none;
+    z-index: 2;
+    inset: 0;
+    content: "";
+}
+
+.bottom-nav a {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 74px;
+    margin: 0;
+    box-sizing: border-box;
+    border-radius: 20px;
+    border: 3px solid transparent;
+    padding: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.bottom-nav a.active {
+    background: var(--color-back-active);
+    border: 3px solid var(--color-border);
+}
+
+.bottom-nav a.disabled { opacity: 0.35; }
+.nav-login { font-size: 18px; font-weight: bold; color: var(--color-head-text); }
+.nav-auth-icon {
+    width: 56px;
+    height: 56px;
+    fill: var(--color-head-text);
+    stroke: none;
+    display: block;
+}
+.next-btn { background: none; border: none; padding: 0; }
+.loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(251, 252, 253, 0.65);
+}
+
+.form-group input[type="password"] {
+    width: 230px;
+    margin-left: auto;
+}
+
+@media (max-width: 480px) {
+    body { padding: 0; }
+    .phone {
+        width: 100vw;
+        max-width: none;
+        height: 100dvh;
+        border-radius: 0;
+    }
+}
+
+/* ====================== ЛР-7: адаптивная раскладка ====================== */
+body {
+    min-height: 100dvh;
+    padding: 20px;
+}
+
+.phone {
+    width: min(1120px, calc(100vw - 40px));
+    max-width: 1120px;
+    height: min(940px, calc(100dvh - 40px));
+    border-radius: 24px;
+}
+
+.app-container {
+    margin: 10px 10px 0;
+}
+
+.grid-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.grid-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 1.5vw, 18px);
+    padding: 0 10px 12px;
+}
+
+.grid-item {
+    min-width: 0;
+}
+
+.image-wrapper {
+    height: auto;
+    aspect-ratio: 3 / 4;
+    min-height: 190px;
+    max-height: 360px;
+}
+
+.card-info {
+    min-height: 105px;
+    height: auto;
+    font-size: clamp(11px, 1.1vw, 14px);
+}
+
+.card-title {
+    font-size: clamp(15px, 1.5vw, 19px);
+    overflow-wrap: anywhere;
+}
+
+.card-head {
+    min-height: 64px;
+    flex: 0 0 auto;
+}
+
+.add-page {
+    height: calc(100% - 64px);
+    padding: 4px 8px 14px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"] {
+    min-width: 0;
+    flex: 1 1 150px;
+    width: auto;
+}
+
+.demo-notice {
+    margin: 8px 4px 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-back-active);
+    color: var(--color-head-text);
+    line-height: 1.5;
+}
+
+.nav-icon {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.feed-page,
+.image-wrapper-big {
+    min-height: 0;
+}
+
+.card-title-big {
+    font-size: clamp(22px, 3vw, 34px);
+    overflow-wrap: anywhere;
+}
+
+.description-text {
+    font-size: clamp(14px, 1.5vw, 17px);
+}
+
+@media (min-width: 720px) {
+    .grid-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card-head {
+        font-size: 26px;
+        padding: 10px 18px;
+    }
+
+    .top-right-info {
+        width: min(42%, 340px);
+        right: 18px;
+        top: 48%;
+    }
+
+    .info-pill {
+        font-size: 18px;
+        padding: 8px 14px;
+    }
+
+    .card-info-big {
+        padding: 18px 22px 22px;
+    }
+
+    .bottom-nav {
+        margin: 10px;
+        height: 82px;
+        flex-basis: 82px;
+    }
+
+    .bottom-nav a {
+        height: 82px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .grid-container {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        padding: 0 16px 16px;
+    }
+
+    .image-wrapper {
+        max-height: 330px;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 0;
+    }
+
+    .phone {
+        width: 100%;
+        max-width: none;
+        height: 100dvh;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .app-container {
+        margin: 6px 6px 0;
+        border-radius: 16px;
+    }
+
+    .bottom-nav {
+        margin: 6px;
+        height: 68px;
+        flex-basis: 68px;
+    }
+
+    .bottom-nav a {
+        height: 68px;
+        border-radius: 16px;
+    }
+
+    .nav-auth-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .card-head {
+        font-size: clamp(18px, 5vw, 22px);
+        margin: 6px;
+        padding: 6px;
+    }
+
+    .form-group {
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .form-group label {
+        font-size: 16px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="password"] {
+        flex: 1 1 130px;
+        max-width: 100%;
+    }
+
+    .form-group input[type="file"] {
+        min-width: 0;
+        font-size: 12px;
+    }
+
+    .file-preview {
+        height: clamp(130px, 42vw, 180px);
+    }
+
+    .media-preview-item {
+        height: clamp(76px, 24vw, 100px);
+    }
+
+    .save-btn {
+        font-size: 16px;
+        padding: 7px 12px;
+    }
+
+    .top-right-info {
+        width: 54%;
+        right: 6px;
+        top: 48%;
+    }
+
+    .heart-icon-big {
+        width: 56px;
+        height: 56px;
+    }
+
+    .info-pill {
+        font-size: 13px;
+        padding: 5px 7px;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .travel-icon-big {
+        width: 76px;
+        height: 76px;
+        top: 42%;
+    }
+
+    .card-info-big {
+        min-height: 128px;
+        padding: 6px 10px 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .grid-container {
+        gap: 8px;
+        padding-inline: 6px;
+    }
+
+    .image-wrapper {
+        min-height: 160px;
+    }
+
+    .card-info {
+        min-height: 92px;
+        padding: 5px;
+    }
+
+    .card-title {
+        font-size: 14px;
+    }
+
+    .form-group label {
+        font-size: 14px;
+    }
+}
+
+.phone,
+.app-container,
+.grid-container {
+    overflow-x: hidden;
+}
