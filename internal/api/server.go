@@ -76,7 +76,6 @@ func StartServer() {
 	{
 		public.GET("/dosage_drugs", h.APIListDrugs)
 		public.GET("/dosage_drugs/feed", h.APIFeed)
-		public.POST("/users/register", h.APIRegister)
 		public.POST("/users/login", h.APILogin)
 	}
 

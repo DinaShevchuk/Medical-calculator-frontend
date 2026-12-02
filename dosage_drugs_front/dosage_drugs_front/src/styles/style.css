@@ -265,12 +265,14 @@ body {
     .top-right-info {
         width: min(42%, 340px);
         right: 18px;
-        top: 48%;
+        top: 55%;
+        gap: 12px;
     }
 
     .info-pill {
         font-size: 18px;
         padding: 8px 14px;
+        margin-bottom: 0;
     }
 
     .card-info-big {
@@ -431,4 +433,49 @@ body {
 .app-container,
 .grid-container {
     overflow-x: hidden;
+}
+
+@media (min-width: 1024px) {
+    .top-right-info {
+        top: 60%;
+        width: min(38%, 380px);
+        right: 24px;
+        gap: 14px;
+    }
+
+    .likes-badge {
+        margin-bottom: 4px;
+    }
+
+    .info-pill {
+        padding: 10px 16px;
+    }
+}
+
+/* Светло-синее оформление страницы входа */
+.auth-page {
+    border: 1px solid #b8d0f4;
+    border-radius: 18px;
+    padding: 18px;
+    color: #173d78;
+}
+
+.auth-page .form-group label {
+    color: #173d78;
+}
+
+.auth-page .demo-notice {
+    background: #f2f7ff;
+    border-color: #9dbbe9;
+    color: #173d78;
+}
+
+.auth-page .save-btn {
+    background: #d3e4ff;
+    color: #173d78;
+    border-color: #4878cf;
+}
+
+.auth-page .save-btn:hover {
+    background: #bfd6fb;
 }

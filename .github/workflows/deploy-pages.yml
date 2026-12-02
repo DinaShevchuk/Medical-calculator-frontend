@@ -2,7 +2,7 @@ name: Deploy Dosage Drugs to GitHub Pages
 
 on:
   push:
-    branches: [main, master, front, API]
+    branches: [deploy-pages]
   workflow_dispatch:
 
 permissions:
