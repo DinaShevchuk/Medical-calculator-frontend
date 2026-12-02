@@ -116,14 +116,20 @@ body {
 }
 
 .bottom-nav a.disabled { opacity: 0.35; }
-.nav-login { font-size: 18px; font-weight: bold; color: var(--color-head-text); }
+.nav-login {
+    font-size: 18px;
+    font-weight: bold;
+    color: #e5efff;
+}
+
 .nav-auth-icon {
     width: 56px;
     height: 56px;
-    fill: var(--color-head-text);
+    fill: var(--color-border);
     stroke: none;
     display: block;
 }
+
 .next-btn { background: none; border: none; padding: 0; }
 .loading-overlay {
     position: absolute;
@@ -150,7 +156,6 @@ body {
     }
 }
 
-/* ====================== ЛР-7: адаптивная раскладка ====================== */
 body {
     min-height: 100dvh;
     padding: 20px;
@@ -265,7 +270,7 @@ body {
     .top-right-info {
         width: min(42%, 340px);
         right: 18px;
-        top: 55%;
+        top: 62%;
         gap: 12px;
     }
 
@@ -378,7 +383,7 @@ body {
     .top-right-info {
         width: 54%;
         right: 6px;
-        top: 48%;
+        top: 62%;
     }
 
     .heart-icon-big {
@@ -471,11 +476,15 @@ body {
 }
 
 .auth-page .save-btn {
-    background: #d3e4ff;
+    background: var(--color-back);
     color: #173d78;
     border-color: #4878cf;
 }
 
 .auth-page .save-btn:hover {
     background: #bfd6fb;
+}
+
+.app-container:has(.auth-page) .card-head {
+    color: var(--color-border);
 }

@@ -45,7 +45,10 @@ export default function BottomNav() {
       </Nav.Link>
       {isAuth ? (
         <Nav.Link href="#" onClick={(e) => { e.preventDefault(); handleLogout() }}>
-          <span className="nav-login">Выход</span>
+          <svg className="nav-auth-icon" viewBox="0 0 64 64" role="img" aria-hidden="true">
+            <circle cx="32" cy="19" r="12" />
+            <path d="M8 58c1.8-13.2 10.8-21 24-21s22.2 7.8 24 21H8Z" />
+          </svg>
         </Nav.Link>
       ) : (
         <Nav.Link as={NavLink} to="/login" aria-label="Вход" title="Вход">

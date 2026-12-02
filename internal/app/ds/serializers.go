@@ -1,3 +1,4 @@
+
 package ds
 
 type DrugListSerializer struct {
@@ -7,9 +8,20 @@ type DrugListSerializer struct {
     LikeCount int64 `json:"like_count"`
 }
 
+type DrugShortSerializer struct {
+    ID            int     `json:"id"`
+    Title         string  `json:"title"`
+    Description   string  `json:"description"`
+    Status        string  `json:"status"`
+    ImageKey      string  `json:"image_key"`
+    VideoKey      string  `json:"video_key"`
+    AdultDose     int     `json:"adult_dose"`
+    Concentration float64 `json:"concentration"`
+}
+
 type DrugFeedSerializer struct {
-    Dosage_drugs
-    IsLiked bool `json:"is_liked"`
+    DrugShortSerializer
+    IsLiked   bool  `json:"is_liked"`
     LikeCount int64 `json:"like_count"`
 }
 
@@ -18,9 +30,12 @@ type DrugFullSerializer struct {
     Creator User `json:"creator"`
 }
 
-type FeedResponse struct {
-    Data       []DrugFeedSerializer `json:"data"`
-    TotalCount int64                 `json:"total_count"`
-    Limit      int                   `json:"limit"`
-    Offset     int                   `json:"offset"`
+type DrugDraftSerializer struct {
+    ID            int     `json:"id"`
+    Title         string  `json:"title"`
+    Status        string  `json:"status"`
+    ImageKey      string  `json:"image_key"`
+    VideoKey      string  `json:"video_key"`
+    AdultDose     int     `json:"adult_dose"`
+    Concentration float64 `json:"concentration"`
 }

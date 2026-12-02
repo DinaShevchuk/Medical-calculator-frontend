@@ -40,10 +40,41 @@ type DrugFeedResponse struct {
 }
 
 type DrugResponse struct {
-	Status  string         `json:"status" example:"success"`
-	Message string         `json:"message,omitempty" example:"опубликовано"`
-	Data    ds.Dosage_drugs `json:"data"`
+    Status  string                 `json:"status" example:"success"`
+    Message string                 `json:"message,omitempty" example:"опубликовано"`
+    Data    ds.DrugShortSerializer `json:"data"`
 }
+
+func toDrugShortSerializer(d ds.Dosage_drugs) ds.DrugShortSerializer {
+    return ds.DrugShortSerializer{
+        ID:            d.ID,
+        Title:         d.Title,
+        Description:   d.Description,
+        Status:        d.Status,
+        ImageKey:      d.ImageKey,
+        VideoKey:      d.VideoKey,
+        AdultDose:     d.AdultDose,
+        Concentration: d.Concentration,
+    }
+}
+
+func toDrugDraftSerializer(d ds.Dosage_drugs) ds.DrugDraftSerializer {
+    return ds.DrugDraftSerializer{
+        ID:            d.ID,
+        Title:         d.Title,
+        Status:        d.Status,
+        ImageKey:      d.ImageKey,
+        VideoKey:      d.VideoKey,
+        AdultDose:     d.AdultDose,
+        Concentration: d.Concentration,
+    }
+}
+
+type DrugDraftResponse struct {
+    Status string                  `json:"status"`
+    Data   ds.DrugDraftSerializer `json:"data"`
+}
+
 
 type PublishRequest struct {
 	Title         string  `json:"title" example:"Парацетамол"`
@@ -193,9 +224,9 @@ func (h *Handler) APIFeed(c *gin.Context) {
 	c.JSON(http.StatusOK, DrugFeedResponse{
 		Status: "success",
 		Data: ds.DrugFeedSerializer{
-			Dosage_drugs: *drug,
-			IsLiked:      uid != 0 && h.Repository.IsLiked(drug.ID, uid),
-			LikeCount:    h.Repository.GetLikesCount(drug.ID),
+			DrugShortSerializer: toDrugShortSerializer(*drug),
+			IsLiked:   uid != 0 && h.Repository.IsLiked(drug.ID, uid),
+			LikeCount: h.Repository.GetLikesCount(drug.ID),
 		},
 	})
 }
@@ -213,14 +244,19 @@ func (h *Handler) APIFeed(c *gin.Context) {
 // @Failure      401  {object}  ErrorResponse
 // @Failure      404  {object}  ErrorResponse
 // @Router       /dosage_drugs/draft [get]
+
 func (h *Handler) APIGetDraft(c *gin.Context) {
-	draft, err := h.Repository.GetDraftByCreator(currentUserID(c))
-	if err != nil {
-		c.JSON(http.StatusNotFound, ErrorResponse{"error", "черновик не найден"})
-		return
-	}
-	c.JSON(http.StatusOK, DrugResponse{Status: "success", Data: draft})
+    draft, err := h.Repository.GetDraftByCreator(currentUserID(c))
+    if err != nil {
+        c.JSON(http.StatusNotFound, ErrorResponse{"error", "черновик не найден"})
+        return
+    }
+
+    c.JSON(http.StatusOK, DrugDraftResponse{
+        Status: "success",
+        Data: toDrugDraftSerializer(draft),   })
 }
+
 
 // ---------- Создание ----------
 
@@ -268,7 +304,10 @@ func (h *Handler) APICreateDrug(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, ErrorResponse{"error", err.Error()})
 		return
 	}
-	c.JSON(http.StatusCreated, DrugResponse{Status: "success", Data: *drug})
+	c.JSON(http.StatusCreated, DrugResponse{
+		Status: "success",
+		Data:   toDrugShortSerializer(*drug),
+	})
 }
 
 // ownedDrug загружает препарат и проверяет, что он принадлежит текущему пользователю.
@@ -347,7 +386,11 @@ func (h *Handler) APIPublishDrug(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, ErrorResponse{"error", err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, DrugResponse{Status: "success", Message: "опубликовано", Data: updated})
+	c.JSON(http.StatusOK, DrugResponse{
+		Status:  "success",
+		Message: "опубликовано",
+		Data:    toDrugShortSerializer(updated),
+	})
 }
 
 // ---------- Soft delete ----------
